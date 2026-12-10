@@ -60,8 +60,18 @@ class APIClient:
             response = self.session.post(url, json=payload, timeout=Timeouts.TIMEOUT)
             response.raise_for_status()
         with allure.step("Checking status code"):
-            assert response.status_code == 200, f"Ожидаемый статус код 201, но актуальный {response.status_code}"
+            assert response.status_code == 200, f"Ожидаемый статус код 200, но актуальный {response.status_code}"
         token = response.json().get("token")
         with allure.step("Updating header with authorization"):
             self.session.headers.update({"Authorization": f"Bearer {token}"})
         return response.status_code
+
+    def get_booking_by_id(self, booking_id):
+        with allure.step("Getting booking"):
+            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT}"
+            response = self.session.get(url=f"{url}/{booking_id}")
+            response.raise_for_status()
+        with allure.step("Checking status code"):
+            assert response.status_code == 200, f"Ожидаемый статус код 200, но актуальный {response.status_code}"
+        response_json = response.json()
+        return response_json
